@@ -15,6 +15,7 @@ def main():
     pg.draw.circle(bb_img,(250,0,0),(10,10),10)
     bb_img.set_colorkey((0,0,0))
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_imgs = get_kk_imgs()
     kk_rct = kk_img.get_rect()
     bb_rct = bb_img.get_rect()
     kk_rct.center = 300, 200
@@ -34,6 +35,7 @@ def main():
             if key_lst[key]:
                 sum_mv[0]+=delta[0]
                 sum_mv[1]+=delta[1]
+        kk_img = kk_imgs[tuple(sum_mv)]
         kk_rct.move_ip(sum_mv)
         bb_rct.move_ip(vx,vy)
         screen.blit(kk_img, kk_rct)
@@ -94,9 +96,25 @@ def gameover(screen: pg.Surface) -> None:
     
     pg.display.update()
     time.sleep(5)
-    
-
-
+def get_kk_imgs() -> dict[tuple[int,int],pg.Surface]:
+    """
+    引数:なし
+    戻り値:移動量タプルと対応する画像Surfaceの辞書
+    移動量タプルと対応する画像Surfaceの辞書を返す関数
+    """
+    kkkaiten_img0 = pg.image.load("fig/3.png")
+    kkkaiten_img1 = pg.transform.flip(kkkaiten_img0,True,False)
+    kk_dict = {
+        ( 0,  0): pg.transform.rotozoom(kkkaiten_img0,   0, 0.9),  
+        (-5,  0): pg.transform.rotozoom(kkkaiten_img0,   0, 0.9),  
+        (-5, -5): pg.transform.rotozoom(kkkaiten_img0, -45, 0.9),  
+        ( 0, -5): pg.transform.rotozoom(kkkaiten_img1,  90, 0.9),  
+        (+5, -5): pg.transform.rotozoom(kkkaiten_img1,  45, 0.9),  
+        (+5,  0): pg.transform.rotozoom(kkkaiten_img1,   0, 0.9),  
+        (+5, +5): pg.transform.rotozoom(kkkaiten_img1, -45, 0.9),  
+        ( 0, +5): pg.transform.rotozoom(kkkaiten_img1, -90, 0.9),          (-5, +5): pg.transform.rotozoom(kkkaiten_img0,  45, 0.9),  # 左下
+    }
+    return kk_dict
 
 if __name__ == "__main__":
     pg.init()
