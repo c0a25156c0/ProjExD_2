@@ -48,6 +48,8 @@ def main():
             vx *= -1
         if not bb_tate:
             vy *= -1
+        if kk_rct.colliderect(bb_rct):
+            return
         pg.display.update()
         tmr += 1
         clock.tick(50)
