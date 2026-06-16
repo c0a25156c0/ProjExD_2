@@ -7,7 +7,6 @@ WIDTH, HEIGHT = 1100, 650
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 DELTA={pg.K_UP:(0,-5),pg.K_DOWN:(0,+5),pg.K_LEFT:(-5,0),pg.K_RIGHT:(+5,0)}
 
-
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -39,9 +38,31 @@ def main():
         bb_rct.move_ip(vx,vy)
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img,bb_rct)
+        kk_yoko, kk_tate = check_bound(kk_rct)
+        if not kk_yoko:
+            kk_rct.move_ip(-sum_mv[0], 0)
+        if not kk_tate:
+            kk_rct.move_ip(0,-sum_mv[1])
+        bb_yoko, bb_tate = check_bound(bb_rct)
+        if not bb_yoko:
+            vx *= -1
+        if not bb_tate:
+            vy *= -1
         pg.display.update()
         tmr += 1
         clock.tick(50)
+def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
+    """
+    引数：こうかとんRectかばくだんRect
+    戻り値：タプル（横方向判定結果，縦方向判定結果）
+    画面内ならTrue，画面外ならFalse
+    """
+    yoko, tate = True, True
+    if obj_rct.left < 0 or WIDTH < obj_rct.right:
+        yoko = False
+    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
+        tate = False
+    return yoko, tate
 
 
 if __name__ == "__main__":
