@@ -2,7 +2,7 @@ import os
 import sys
 import pygame as pg
 import random
-
+import time
 WIDTH, HEIGHT = 1100, 650
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 DELTA={pg.K_UP:(0,-5),pg.K_DOWN:(0,+5),pg.K_LEFT:(-5,0),pg.K_RIGHT:(+5,0)}
@@ -49,6 +49,7 @@ def main():
         if not bb_tate:
             vy *= -1
         if kk_rct.colliderect(bb_rct):
+            gameover(screen)
             return
         pg.display.update()
         tmr += 1
@@ -59,12 +60,42 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     戻り値：タプル（横方向判定結果，縦方向判定結果）
     画面内ならTrue，画面外ならFalse
     """
+    
     yoko, tate = True, True
     if obj_rct.left < 0 or WIDTH < obj_rct.right:
         yoko = False
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
         tate = False
     return yoko, tate
+def gameover(screen: pg.Surface) -> None:
+    """
+    引数screen：描画対象のメイン画面Surface
+    戻り値:なし
+    こうかとんと爆弾が衝突したら呼び出す 
+    """
+   
+    game = pg.Surface((WIDTH, HEIGHT))
+    game.fill((0, 0, 0))    
+    game.set_alpha(200)  
+    
+
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("GameOver", True, (255, 255, 255))
+    
+   
+    txt_rect = txt.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+    game.blit(txt, txt_rect)
+    
+    kknaki_img = pg.image.load("fig/8.png")
+    game.blit(kknaki_img, [txt_rect.left - 90, txt_rect.top - 10]) 
+    game.blit(kknaki_img, [txt_rect.right + 30, txt_rect.top - 10]) 
+    
+    screen.blit(game, [0, 0])
+    
+    pg.display.update()
+    time.sleep(5)
+    
+
 
 
 if __name__ == "__main__":
